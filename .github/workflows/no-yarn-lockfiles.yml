@@ -1,0 +1,24 @@
+name: Prevent non-npm lockfiles
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Fail if non-npm lockfiles exist
+        run: |
+          set -e
+          disallowed_files=$(find . -type f \( -name "yarn.lock" -o -name "pnpm-lock.yaml" -o -name "bun.lock" -o -name "bun.lockb" \) -not -path "./node_modules/*")
+          if [ -n "$disallowed_files" ]; then
+            echo "Disallowed lockfile(s) found. This repository uses npm only:"
+            echo "$disallowed_files"
+            exit 1
+          fi

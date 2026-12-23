@@ -10,19 +10,35 @@ on:
 
 jobs:
   build:
-    name: Test build
+    name: Lint, test and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - name: Install Dependencies
+
+      - name: Install dependencies
         run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      # `npm run build` would repeat the three steps above.
       - name: Build
-        run: npm run build
-      - uses: actions/upload-artifact@v4
+        run: npx rollup -c
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
         with:
           name: text-divider-row.js
           path: dist/text-divider-row.js
